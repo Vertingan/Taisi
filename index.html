@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Karty z oczkami</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat&display=swap');
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  background: #1e1e1e;
+  color: #eee;
+  text-align: center;
+}
+
+/* ====== POJEMNIK GŁÓWNY ====== */
+.wrapper {
+  width: 100%;
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px;
+  position: relative; /* rodzic do absolutnego pozycjonowania */
+  overflow: hidden; /* ukrywa elementy wychodzące poza kontener */
+}
+
+/* ====== DEKORACYJNY ELEMENT POZYCJONOWANY WZGLĘDEM RODZICA ====== */
+.wrapper::before {
+  content: "";
+  position: absolute;
+  top: -100px;
+  right: -100px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, #00bfff33, transparent);
+  z-index: 0;
+}
+
+/* ====== KARTY ====== */
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+  margin: 40px;
+  position: relative;
+  z-index: 1;
+}
+
+.card {
+  width:180px;
+  height:240px;
+  background:url("Kartka.png") center/cover no-repeat;
+  border-radius:10px;
+  cursor:pointer;
+  display:grid;
+  gap:3px;
+  padding:15px;
+  box-sizing:border-box;
+  position:relative;
+  overflow:hidden; /* oczka nie wyjdą poza kartę */
+
+  /* ===== CIENIE ===== */
+  box-shadow: 
+    0 10px 25px rgba(0,0,0,0.6),  /* cień zewnętrzny */
+    inset 0 0 15px rgba(0,0,0,0.4); /* cień wewnętrzny */
+
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform:scale(1.05);
+  box-shadow:
+    0 0 20px #00d0ffaa,
+    0 15px 35px rgba(0,0,0,0.8);
+}
+
+.dot {
+  background:url("oczko.png") center/contain no-repeat;
+  justify-self:center;
+  align-self:center;
+  width:72%;
+  height:72%;
+}
+
+.card.covered::after {
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background: rgba(0,0,0,0.75);
+  border-radius:10px;
+  transition:opacity 0.4s ease;
+  opacity:1;
+}
+
+.card:not(.covered)::after {
+  opacity:0;
+  pointer-events:none;
+}
+
+#sum {
+  font-size:26px;
+  margin-top:20px;
+  color:#00bfff;
+  text-shadow:0 0 10px #00bfff88;
+  font-weight:600;
+}
+
+/* ===== LISTA DEFINICJI ===== */
+.info {
+  margin-top: 40px;
+  background: #2a2a2a;
+  padding: 20px;
+  border-radius: 10px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  box-shadow: 0 0 20px #000;
+}
+
+dl {
+  text-align: left;
+}
+
+dt {
+  font-weight: bold;
+  color: #00bfff;
+  margin-top: 10px;
+}
+
+dd {
+  margin-left: 20px;
+  color: #ccc;
+}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+<h1>Karty z oczkami</h1>
+<div id="sum">Suma odkrytych oczek: 0</div>
+<div class="cards" id="cards"></div>
+
+<!-- ===== LISTA DEFINICJI ===== -->
+<div class="info">
+  <h2>Opis działania</h2>
+  <dl>
+    <dt>Karta</dt>
+    <dd>Element reprezentujący potęgę liczby 2 z określoną liczbą oczek.</dd>
+
+    <dt>Oczko</dt>
+    <dd>Pojedynczy element graficzny generowany dynamicznie w siatce CSS Grid.</dd>
+
+    <dt>Suma</dt>
+    <dd>Łączna wartość odkrytych kart obliczana dynamicznie przez JavaScript.</dd>
+  </dl>
+</div>
+
+</div>
+
+<script>
+const cardsContainer = document.getElementById("cards"),
+      sumDisplay = document.getElementById("sum"),
+      values = Array.from({length:10}, (_,i)=>2**i);
+
+values.forEach(val => {
+  const card = document.createElement("div");
+  card.className = "card covered"; 
+  card.dataset.value = val;
+
+  const size = Math.ceil(Math.sqrt(val));
+  card.style.gridTemplate = `repeat(${size},1fr)/repeat(${size},1fr)`;
+
+  Array.from({length:val})
+       .forEach(()=>card.appendChild(document.createElement("div")).classList.add("dot"));
+
+  card.onclick = () => {
+    card.classList.toggle("covered");
+    calculateSum();
+  };
+
+  cardsContainer.appendChild(card);
+});
+
+function calculateSum() {
+  let sum = 0;
+  document.querySelectorAll(".card:not(.covered)")
+          .forEach(c=>sum+=+c.dataset.value);
+
+  sumDisplay.textContent = "Suma odkrytych oczek: "+sum;
+}
+</script>
+
+</body>
+</html>
